@@ -1,0 +1,420 @@
+/* Count padding and borders as part of an element's width */
+* {
+  box-sizing: border-box;
+}
+
+/* ----- The colors -----
+   Change a color here and it changes everywhere that uses var(...).
+   The category colors are in script.js, next to the category names. */
+:root {
+  --accent: #14594f;
+  --accent-dark: #0e453d;
+  --page: #f1f4f3;
+  --card: #ffffff;
+  --text: #1b2624;
+  --soft-text: #5a6865;
+  --line: #dfe6e4;
+  --field-line: #84918e;
+  --error: #a81c1c;
+  --error-tint: #fbe9e7;
+}
+
+/* Some rules below set "display", which would make hidden elements show up
+   again. This keeps them hidden. */
+[hidden] {
+  display: none !important;
+}
+
+body {
+  margin: 0;
+  padding: 20px 16px 48px;
+  font-family: system-ui, sans-serif;
+  line-height: 1.45;
+  color: var(--text);
+  background: var(--page);
+}
+
+main {
+  max-width: 1000px;
+  margin: 0 auto;
+}
+
+h1 {
+  margin: 0 0 16px;
+  font-size: 1.35rem;
+}
+
+h2 {
+  margin: 0 0 16px;
+  font-size: 1.05rem;
+}
+
+/* The heading only gets focus from script.js, so it needs no outline */
+h2:focus {
+  outline: none;
+}
+
+.card {
+  padding: 20px;
+  background: var(--card);
+  border-radius: 14px;
+}
+
+.warning {
+  margin: 0 0 16px;
+  padding: 12px 16px;
+  color: var(--error);
+  background: var(--error-tint);
+  border-radius: 10px;
+}
+
+
+/* ----- Totals ----- */
+.totals {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.total {
+  min-width: 0;
+  padding: 16px;
+  background: var(--card);
+  border-radius: 14px;
+}
+
+.total-main {
+  color: white;
+  background: var(--accent);
+}
+
+.total p {
+  margin: 0;
+}
+
+.total-label {
+  font-size: 0.9rem;
+}
+
+.total-amount {
+  /* Grows with the screen, between 1.25rem and 2rem */
+  font-size: clamp(1.25rem, 5.5vw, 2rem);
+  font-weight: 700;
+  line-height: 1.25;
+  /* Very large amounts wrap instead of sticking out of the box */
+  overflow-wrap: anywhere;
+}
+
+
+/* ----- Page columns: one on phones, two on wide screens (see the end) ----- */
+.columns,
+.results {
+  display: grid;
+  /* minmax(0, ...) lets a column get narrower than its longest word */
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+
+
+/* ----- Form fields ----- */
+form {
+  display: grid;
+  gap: 14px;
+}
+
+.field {
+  min-width: 0;
+}
+
+label {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+input,
+select,
+button {
+  min-height: 46px;
+  /* 16px or more stops iPhones from zooming in when you tap a field */
+  font: inherit;
+  font-size: 1rem;
+  border-radius: 10px;
+}
+
+input,
+select {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  padding: 8px 12px;
+  color: var(--text);
+  background-color: white;
+  border: 1px solid var(--field-line);
+}
+
+/* iPhones center the date and ignore the width unless we turn off their style */
+input[type="date"] {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+input::-webkit-date-and-time-value {
+  text-align: left;
+}
+
+input::placeholder {
+  color: #707d7a;
+}
+
+input[aria-invalid="true"] {
+  border-color: var(--error);
+}
+
+input:focus-visible,
+select:focus-visible,
+button:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+button {
+  cursor: pointer;
+}
+
+.add-button {
+  font-weight: 600;
+  color: white;
+  background: var(--accent);
+  border: none;
+}
+
+.add-button:hover {
+  background: var(--accent-dark);
+}
+
+.error,
+.message {
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+.error {
+  color: var(--error);
+}
+
+.message {
+  color: var(--accent);
+}
+
+/* Take up no room while there is nothing to say */
+.error:empty,
+.message:empty {
+  display: none;
+}
+
+
+/* ----- Filters ----- */
+.filters {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 12px;
+}
+
+.clear-button {
+  grid-column: 1 / -1;
+  color: var(--accent);
+  background: transparent;
+  border: 1px solid var(--accent);
+}
+
+.clear-button:hover {
+  background: white;
+}
+
+
+/* ----- Chart ----- */
+.chart-layout {
+  display: grid;
+  gap: 20px;
+  align-items: center;
+}
+
+.chart-box {
+  position: relative;
+  width: 100%;
+  max-width: 220px;
+  height: 220px;
+  margin: 0 auto;
+}
+
+/* Keeps the drawing, and its pop-up label, above the total in the middle */
+.chart-box canvas {
+  position: relative;
+}
+
+.chart-center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.chart-center-label {
+  font-size: 0.85rem;
+  color: var(--soft-text);
+}
+
+.chart-center-amount {
+  max-width: 130px;
+  font-size: 1.15rem;
+  font-weight: 700;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.chart-missing {
+  margin: 0;
+  color: var(--soft-text);
+}
+
+.legend {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 0;
+}
+
+/* The small colored square. script.js sets its color. */
+.swatch {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+}
+
+.legend-name {
+  flex: 1;
+}
+
+.legend-amount {
+  font-weight: 600;
+}
+
+.legend-percent {
+  width: 3em;
+  text-align: right;
+  color: var(--soft-text);
+}
+
+/* Digits of equal width, so amounts line up under each other */
+.legend-amount,
+.legend-percent,
+.expense-amount {
+  font-variant-numeric: tabular-nums;
+}
+
+
+/* ----- Expense list ----- */
+.empty {
+  margin: 0;
+  color: var(--soft-text);
+}
+
+.expense-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.expense-list li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+
+.expense-list li:first-child {
+  border-top: none;
+}
+
+.expense-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.expense-description {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.expense-details {
+  font-size: 0.9rem;
+  color: var(--soft-text);
+}
+
+/* Here the square sits in a line of text, so it wraps together with the words */
+.expense-details .swatch {
+  display: inline-block;
+  margin-right: 7px;
+  vertical-align: -1px;
+}
+
+.expense-amount {
+  font-weight: 600;
+}
+
+.delete-button {
+  flex: none;
+  min-height: 44px;
+  padding: 0 10px;
+  font-size: 0.9rem;
+  color: var(--error);
+  background: transparent;
+  border: none;
+}
+
+.delete-button:hover {
+  background: var(--error-tint);
+}
+
+
+/* ----- Wider screens ----- */
+@media (min-width: 520px) {
+  .chart-layout {
+    grid-template-columns: 220px minmax(0, 1fr);
+    gap: 32px;
+  }
+
+  .chart-missing {
+    align-self: start;
+  }
+}
+
+@media (min-width: 860px) {
+  body {
+    padding-top: 36px;
+  }
+
+  .columns {
+    grid-template-columns: 320px minmax(0, 1fr);
+    align-items: start;
+  }
+
+  /* The form stays in view while you scroll through a long list */
+  .form-card {
+    position: sticky;
+    top: 16px;
+  }
+}

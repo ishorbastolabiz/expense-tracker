@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en-CA">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Expense Tracker</title>
+  <link rel="stylesheet" href="style.css">
+
+  <!-- "defer" runs these two in order, once the page is ready.
+       "integrity" makes the browser refuse the Chart.js file if it was changed.
+       To use another version, change the address and the integrity code together. -->
+  <script defer
+    src="https://cdn.jsdelivr.net/npm/chart.js@4.6.3/dist/chart.umd.min.js"
+    integrity="sha384-15+MaZPOQzB6LgzespevqKOM2SRE6r5627BhWsFOtm0OQQS0adbw35Gsmt3mxPVE"
+    crossorigin="anonymous"></script>
+  <script defer src="script.js"></script>
+</head>
+<body>
+  <main>
+    <h1>Expense Tracker</h1>
+
+    <p id="storage-warning" class="warning" hidden>
+      Your browser is blocking storage, so your expenses will be lost when you close or refresh this page.
+    </p>
+
+    <!-- These two always count every expense, whatever the filters say -->
+    <section class="totals" aria-label="Totals">
+      <div class="total total-main">
+        <p class="total-label">This month</p>
+        <p id="month-total" class="total-amount">$0.00</p>
+      </div>
+      <div class="total">
+        <p class="total-label">Overall</p>
+        <p id="overall-total" class="total-amount">$0.00</p>
+      </div>
+    </section>
+
+    <div class="columns">
+      <section class="card form-card">
+        <h2>Add an expense</h2>
+
+        <!-- "novalidate" turns off the browser's own pop-ups; script.js shows our messages -->
+        <form id="expense-form" novalidate>
+          <div class="field">
+            <label for="description">Description</label>
+            <input id="description" type="text" maxlength="80" autocomplete="off" placeholder="Groceries">
+          </div>
+
+          <div class="field">
+            <label for="amount">Amount (CAD)</label>
+            <!-- inputmode="decimal" opens the number keypad on phones -->
+            <input id="amount" type="text" inputmode="decimal" autocomplete="off" placeholder="0.00">
+          </div>
+
+          <div class="field">
+            <label for="category">Category</label>
+            <select id="category"></select>
+          </div>
+
+          <div class="field">
+            <label for="date">Date</label>
+            <input id="date" type="date">
+          </div>
+
+          <p id="form-error" class="error" role="alert"></p>
+          <button class="add-button" type="submit">Add expense</button>
+          <p id="form-message" class="message" role="status"></p>
+        </form>
+      </section>
+
+      <div class="results">
+        <section class="filters" aria-label="Filters">
+          <div class="field">
+            <label for="category-filter">Category</label>
+            <select id="category-filter"></select>
+          </div>
+          <div class="field">
+            <label for="month-filter">Month</label>
+            <select id="month-filter"></select>
+          </div>
+          <button id="clear-filters" class="clear-button" type="button" hidden>Clear filters</button>
+        </section>
+
+        <section id="chart-card" class="card">
+          <h2>Spending by category</h2>
+          <div class="chart-layout">
+            <div id="chart-box" class="chart-box">
+              <div class="chart-center">
+                <span class="chart-center-label">Total</span>
+                <span id="chart-total" class="chart-center-amount"></span>
+              </div>
+              <!-- The legend beside it has the same numbers, so screen readers skip the drawing -->
+              <canvas id="chart" aria-hidden="true"></canvas>
+            </div>
+            <p id="chart-missing" class="chart-missing" hidden>
+              The chart couldn't load. Check your internet connection and refresh.
+            </p>
+            <ul id="legend" class="legend"></ul>
+          </div>
+        </section>
+
+        <section class="card">
+          <h2 id="list-heading" tabindex="-1">Expenses</h2>
+          <p id="empty-message" class="empty" hidden></p>
+          <ul id="expense-list" class="expense-list"></ul>
+        </section>
+      </div>
+    </div>
+  </main>
+</body>
+</html>
